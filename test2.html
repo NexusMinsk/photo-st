@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHOTOLAB — студия иммерсивной фотографии</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+    <style>
+        /* RESET */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #0a0a0a;
+            --text: #ffffff;
+            --accent: #ff3366;
+            --accent-glow: rgba(255, 51, 102, 0.3);
+            --grid-color: rgba(255, 255, 255, 0.05);
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* Кастомный курсор */
+        .cursor {
+            width: 30px;
+            height: 30px;
+            border: 2px solid var(--accent);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: difference;
+            transition: transform 0.2s;
+            transform: translate(-50%, -50%);
+        }
+
+        .cursor.hover {
+            transform: translate(-50%, -50%) scale(1.5);
+            background: var(--accent);
+            border-color: transparent;
+        }
+
+        /* Расширенный контейнер - теперь на всю ширину с отступами */
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 0 8%;
+        }
+
+        /* Широкий контейнер для особых случаев */
+        .container-wide {
+            max-width: 80%;
+            
+            padding: 0 4%;
+        }
+
+        /* Навигация */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 2rem 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            mix-blend-mode: difference;
+            backdrop-filter: blur(10px);
+            background: rgba(10, 10, 10, 0.2);
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .logo span {
+            color: var(--accent);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 5rem;
+        }
+
+        .nav-links a {
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 1.1rem;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* Hero секция - шире */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            max-width: 100%;
+        }
+
+        .hero-title {
+            font-size: clamp(3rem, 8vw, 7rem);
+            font-weight: 700;
+            line-height: 0.85;
+            text-transform: uppercase;
+            position: relative;
+            z-index: 2;
+            letter-spacing: -0.03em;
+        }
+
+        .hero-title-line {
+            display: block;
+            overflow: hidden;
+        }
+
+        .hero-title-line span {
+            display: block;
+            transform: translateY(100%);
+            animation: slideUp 1s forwards;
+        }
+
+        .hero-title-line:nth-child(2) span {
+            animation-delay: 0.2s;
+        }
+
+        .hero-title-line:nth-child(3) span {
+            animation-delay: 0.4s;
+            color: var(--accent);
+        }
+
+        @keyframes slideUp {
+            to {
+                transform: translateY(0);
+            }
+        }
+
+        .hero-subtitle {
+            font-size: 1.5rem;
+            max-width: 700px;
+            margin-top: 2.5rem;
+            opacity: 0;
+            animation: fadeIn 1s forwards 0.8s;
+            line-height: 1.4;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 0.8;
+            }
+        }
+
+        /* Кнопка */
+        .btn {
+            display: inline-block;
+            padding: 1.2rem 3rem;
+            background: transparent;
+            border: 2px solid var(--accent);
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            position: relative;
+            overflow: hidden;
+            transition: color 0.3s;
+            margin-top: 2.5rem;
+            cursor: none;
+            font-size: 1.1rem;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--accent);
+            transition: left 0.3s;
+            z-index: -1;
+        }
+
+        .btn:hover {
+            color: var(--bg);
+        }
+
+        .btn:hover::before {
+            left: 0;
+        }
+
+        /* Секция с параллаксом - шире */
+        .parallax-section {
+            padding: 10rem 0;
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .parallax-text {
+            font-size: clamp(6rem, 18vw, 15rem);
+            font-weight: 700;
+            line-height: 1;
+            white-space: nowrap;
+            color: transparent;
+            -webkit-text-stroke: 2px var(--accent);
+            opacity: 0.3;
+            padding-left: 8%;
+        }
+
+        /* Grid галерея - шире */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            padding: 6rem 0;
+        }
+
+        .gallery-item {
+            position: relative;
+            overflow: hidden;
+            aspect-ratio: 1;
+            background: #1a1a1a;
+            border-radius: 4px;
+        }
+
+        .gallery-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, var(--accent-glow), transparent);
+            transition: left 0.5s;
+            z-index: 1;
+        }
+
+        .gallery-item:hover::before {
+            left: 100%;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.7s;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.1);
+        }
+
+        .gallery-item:nth-child(3n) {
+            grid-column: span 2;
+            aspect-ratio: 2/1;
+        }
+
+        .gallery-item:nth-child(5n) {
+            grid-column: span 2;
+            aspect-ratio: 2/1;
+        }
+
+        @media (max-width: 1200px) {
+            .gallery {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .gallery {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .gallery-item:nth-child(3n),
+            .gallery-item:nth-child(5n) {
+                grid-column: span 1;
+                aspect-ratio: 1;
+            }
+        }
+
+        /* Sticky секция - шире */
+        .sticky-container {
+            height: 300vh;
+            position: relative;
+            margin: 4rem 0;
+        }
+
+        .sticky-content {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .sticky-track {
+            display: flex;
+            gap: 5rem;
+            padding: 0 8%;
+        }
+
+        .sticky-card {
+            min-width: 500px;
+            height: 600px;
+            background: linear-gradient(45deg, #1a1a1a, #2a2a2a);
+            border-radius: 30px;
+            padding: 3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .sticky-card h3 {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            max-width: 80%;
+        }
+
+        .sticky-card p {
+            font-size: 1.2rem;
+            opacity: 0.8;
+            max-width: 80%;
+        }
+
+        .sticky-card .number {
+            position: absolute;
+            top: 3rem;
+            right: 3rem;
+            font-size: 8rem;
+            font-weight: 700;
+            color: rgba(255, 51, 102, 0.1);
+        }
+
+        @media (max-width: 768px) {
+            .sticky-card {
+                min-width: 350px;
+                height: 500px;
+                padding: 2rem;
+            }
+
+            .sticky-card h3 {
+                font-size: 2rem;
+            }
+        }
+
+        /* Горизонтальный скролл - шире */
+        .horizontal-section {
+            height: 100vh;
+            overflow: hidden;
+            margin: 4rem 0;
+        }
+
+        .horizontal-track {
+            display: flex;
+            height: 100vh;
+            width: fit-content;
+        }
+
+        .horizontal-item {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+            font-weight: 700;
+            border-right: 1px solid rgba(255, 51, 102, 0.2);
+            padding: 0 8%;
+            text-align: center;
+        }
+
+        .horizontal-item p {
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin-top: 2rem;
+            opacity: 0.6;
+            font-weight: 300;
+        }
+
+        /* 3D куб */
+        .cube-container {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            perspective: 1000px;
+            margin: 4rem 0;
+        }
+
+        .cube {
+            width: 300px;
+            height: 300px;
+            position: relative;
+            transform-style: preserve-3d;
+            transform: rotateX(0deg) rotateY(0deg);
+        }
+
+        .cube-face {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: linear-gradient(45deg, var(--accent), #ff8c6b);
+            border: 2px solid white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: 700;
+            opacity: 0.9;
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .front {
+            transform: translateZ(150px);
+        }
+
+        .back {
+            transform: rotateY(180deg) translateZ(150px);
+        }
+
+        .right {
+            transform: rotateY(90deg) translateZ(150px);
+        }
+
+        .left {
+            transform: rotateY(-90deg) translateZ(150px);
+        }
+
+        .top {
+            transform: rotateX(90deg) translateZ(150px);
+        }
+
+        .bottom {
+            transform: rotateX(-90deg) translateZ(150px);
+        }
+
+        /* Текстовая секция - шире */
+        .text-section {
+            padding: 8rem 8%;
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 5rem;
+            align-items: center;
+        }
+
+        .text-section h2 {
+            font-size: 4rem;
+            line-height: 1;
+            letter-spacing: -0.02em;
+        }
+
+        .text-section p {
+            font-size: 1.3rem;
+            opacity: 0.8;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 768px) {
+            .text-section {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+        }
+
+        /* Footer - шире */
+        .footer {
+            padding: 6rem 8%;
+            background: linear-gradient(to top, transparent, var(--bg));
+            position: relative;
+            z-index: 10;
+            border-top: 1px solid rgba(255, 51, 102, 0.2);
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6rem;
+        }
+
+        .footer-grid h3 {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-grid p {
+            font-size: 1.1rem;
+            opacity: 0.7;
+            line-height: 2;
+        }
+
+        @media (max-width: 768px) {
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+            }
+
+            .cursor {
+                display: none;
+            }
+        }
+
+        /* Медиазапросы для планшетов */
+        @media (max-width: 1024px) {
+            .navbar {
+                padding: 1.5rem 5%;
+            }
+
+            .nav-links {
+                gap: 3rem;
+            }
+
+            .hero-title {
+                font-size: clamp(3rem, 10vw, 8rem);
+            }
+
+            .hero-subtitle {
+                font-size: 1.3rem;
+                max-width: 600px;
+            }
+
+            .gallery {
+                grid-template-columns: repeat(3, 1fr);
+                padding: 4rem 5%;
+                gap: 1rem;
+            }
+
+            .sticky-card {
+                min-width: 400px;
+                height: 550px;
+            }
+
+            .footer-grid {
+                gap: 3rem;
+            }
+        }
+
+        /* Медиазапросы для мобильных устройств */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 1rem 5%;
+                background: rgba(10, 10, 10, 0.9);
+            }
+
+            .logo {
+                font-size: 1.5rem;
+            }
+
+            .nav-links {
+                display: none;
+                /* Скрываем навигацию на мобильных */
+            }
+
+            .cursor {
+                display: none;
+                /* Отключаем кастомный курсор */
+            }
+
+            .hero {
+                height: 90vh;
+            }
+
+            .hero-title {
+                font-size: clamp(2.5rem, 15vw, 4rem);
+            }
+
+            .hero-title-line {
+                margin-bottom: 0.5rem;
+            }
+
+            .hero-subtitle {
+                font-size: 1.1rem;
+                margin-top: 1.5rem;
+                opacity: 0.9;
+            }
+
+            .btn {
+                padding: 1rem 2rem;
+                font-size: 1rem;
+                margin-top: 1.5rem;
+            }
+
+            .text-section {
+                grid-template-columns: 1fr;
+                padding: 4rem 5%;
+                gap: 2rem;
+            }
+
+            .text-section h2 {
+                font-size: 2.5rem;
+            }
+
+            .text-section p {
+                font-size: 1.1rem;
+            }
+
+            .parallax-text {
+                font-size: clamp(3rem, 15vw, 6rem);
+                -webkit-text-stroke: 1px var(--accent);
+            }
+
+            .gallery {
+                grid-template-columns: repeat(2, 1fr);
+                padding: 3rem 5%;
+            }
+
+            .gallery-item:nth-child(3n),
+            .gallery-item:nth-child(5n) {
+                grid-column: span 1;
+                aspect-ratio: 1;
+            }
+
+            .gallery-item:nth-child(2n) {
+                grid-column: span 1;
+            }
+
+            .sticky-card {
+                min-width: 280px;
+                height: 450px;
+                padding: 1.5rem;
+                border-radius: 20px;
+            }
+
+            .sticky-card h3 {
+                font-size: 1.8rem;
+                max-width: 100%;
+            }
+
+            .sticky-card p {
+                font-size: 1rem;
+                max-width: 100%;
+            }
+
+            .sticky-card .number {
+                font-size: 5rem;
+                top: 1.5rem;
+                right: 1.5rem;
+            }
+
+            .horizontal-item {
+                padding: 0 5%;
+                font-size: 3rem;
+            }
+
+            .horizontal-item p {
+                font-size: 1rem;
+                margin-top: 1rem;
+            }
+
+            .cube-container {
+                height: 70vh;
+            }
+
+            .cube {
+                width: 200px;
+                height: 200px;
+            }
+
+            .cube-face {
+                width: 200px;
+                height: 200px;
+                font-size: 1.5rem;
+            }
+
+            .front {
+                transform: translateZ(100px);
+            }
+
+            .back {
+                transform: rotateY(180deg) translateZ(100px);
+            }
+
+            .right {
+                transform: rotateY(90deg) translateZ(100px);
+            }
+
+            .left {
+                transform: rotateY(-90deg) translateZ(100px);
+            }
+
+            .top {
+                transform: rotateX(90deg) translateZ(100px);
+            }
+
+            .bottom {
+                transform: rotateX(-90deg) translateZ(100px);
+            }
+
+            .footer {
+                padding: 4rem 5%;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 2.5rem;
+            }
+
+            .footer-grid h3 {
+                font-size: 1.3rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .footer-grid p {
+                font-size: 1rem;
+                line-height: 1.8;
+            }
+        }
+
+        /* Медиазапросы для маленьких мобильных */
+        @media (max-width: 480px) {
+            .hero-title {
+                font-size: clamp(2rem, 12vw, 3rem);
+            }
+
+            .hero-subtitle {
+                font-size: 1rem;
+            }
+
+            .btn {
+                padding: 0.8rem 1.5rem;
+                font-size: 0.9rem;
+            }
+
+            .text-section h2 {
+                font-size: 2rem;
+            }
+
+            .text-section p {
+                font-size: 1rem;
+            }
+
+            .gallery {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .gallery-item {
+                aspect-ratio: 1;
+            }
+
+            .gallery-item:nth-child(2n),
+            .gallery-item:nth-child(3n),
+            .gallery-item:nth-child(5n) {
+                grid-column: span 1;
+                aspect-ratio: 1;
+            }
+
+            .sticky-card {
+                min-width: 240px;
+                height: 400px;
+                padding: 1.2rem;
+            }
+
+            .sticky-card h3 {
+                font-size: 1.5rem;
+            }
+
+            .sticky-card p {
+                font-size: 0.9rem;
+            }
+
+            .sticky-card .number {
+                font-size: 4rem;
+            }
+
+            .horizontal-item {
+                font-size: 2.5rem;
+            }
+
+            .cube-container {
+                height: 60vh;
+            }
+
+            .cube {
+                width: 150px;
+                height: 150px;
+            }
+
+            .cube-face {
+                width: 150px;
+                height: 150px;
+                font-size: 1.2rem;
+            }
+
+            .front {
+                transform: translateZ(75px);
+            }
+
+            .back {
+                transform: rotateY(180deg) translateZ(75px);
+            }
+
+            .right {
+                transform: rotateY(90deg) translateZ(75px);
+            }
+
+            .left {
+                transform: rotateY(-90deg) translateZ(75px);
+            }
+
+            .top {
+                transform: rotateX(90deg) translateZ(75px);
+            }
+
+            .bottom {
+                transform: rotateX(-90deg) translateZ(75px);
+            }
+        }
+
+        /* Медиазапросы для альбомной ориентации */
+        @media (max-height: 600px) and (orientation: landscape) {
+            .hero {
+                height: 120vh;
+            }
+
+            .sticky-card {
+                min-width: 300px;
+                height: 350px;
+            }
+
+            .cube-container {
+                height: 100vh;
+            }
+
+            .cube {
+                width: 150px;
+                height: 150px;
+            }
+
+            .cube-face {
+                width: 150px;
+                height: 150px;
+                font-size: 1.2rem;
+            }
+
+            .front {
+                transform: translateZ(75px);
+            }
+
+            .back {
+                transform: rotateY(180deg) translateZ(75px);
+            }
+
+            .right {
+                transform: rotateY(90deg) translateZ(75px);
+            }
+
+            .left {
+                transform: rotateY(-90deg) translateZ(75px);
+            }
+
+            .top {
+                transform: rotateX(90deg) translateZ(75px);
+            }
+
+            .bottom {
+                transform: rotateX(-90deg) translateZ(75px);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Кастомный курсор -->
+    <div class="cursor"></div>
+
+    <!-- Навигация -->
+    <nav class="navbar">
+        <div class="logo">PHOTO<span>LAB</span></div>
+        <div class="nav-links">
+            <a href="#work">Работы</a>
+            <a href="#studio">Студия</a>
+            <a href="#services">Услуги</a>
+            <a href="#contact">Контакты</a>
+        </div>
+    </nav>
+
+    <!-- Hero секция -->
+    <section class="hero">
+        <div class="container-wide">
+            <div class="hero-content">
+                <h1 class="hero-title">
+                    <div class="hero-title-line"><span>СОЗДАЕМ</span></div>
+                    <div class="hero-title-line"><span>ВИЗУАЛЬНЫЕ</span></div>
+                    <div class="hero-title-line"><span>ИСТОРИИ</span></div>
+                </h1>
+                <p class="hero-subtitle">Студия иммерсивной фотографии и 3D-графики. Объединяем реальность и цифровое
+                    искусство для создания уникальных визуальных опытов.</p>
+                <a href="#" class="btn">НАЧАТЬ ПРОЕКТ</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Текстовая секция -->
+    <section class="text-section">
+        <h2>О <span style="color: var(--accent);">СТУДИИ</span></h2>
+        <p>Мы находимся на стыке традиционной фотографии и цифровых технологий. Используем WebGL, 3D-графику и
+            иммерсивные техники, чтобы создавать визуальный контент, который невозможно игнорировать.</p>
+    </section>
+
+    <!-- Параллакс текст -->
+    <section class="parallax-section">
+        <div class="parallax-text" data-speed="0.5">IMMERSIVE · 3D · WEBGL · PHOTOGRAPHY ·</div>
+    </section>
+
+    <!-- Галерея -->
+    <section id="work" class="container-wide">
+        <h2 style="font-size: 4rem; margin-bottom: 3rem; padding-left: 8%;">Избранные<span
+                style="color: var(--accent);">.</span></h2>
+        <div class="gallery" style="padding-left: 8%; padding-right: 8%;">
+            <div class="gallery-item"><img src="gal-1.jpg"
+                    alt="Фотосессия 1"></div>
+            <div class="gallery-item"><img src="gal-2.jpg"
+                    alt="Фотосессия 2"></div>
+            <div class="gallery-item"><img src="gal-4.jpg"
+                    alt="Фотосессия 3"></div>
+            <div class="gallery-item"><img src="gal-3.jpg"
+                    alt="Фотосессия 4"></div>
+            <div class="gallery-item"><img src="gal-5.jpg"
+                    alt="Фотосессия 5"></div>
+           
+        </div>
+    </section>
+
+    <!-- Sticky горизонтальный скролл -->
+    <div class="sticky-container">
+        <div class="sticky-content">
+            <div class="sticky-track" id="sticky-track">
+                <div class="sticky-card">
+                    <span class="number">01</span>
+                    <h3>Портретная съемка</h3>
+                    <p>Работа с естественным и студийным светом. Создание атмосферных портретов с использованием
+                        световых фильтров.</p>
+                </div>
+                <div class="sticky-card">
+                    <span class="number">02</span>
+                    <h3>Предметная съемка</h3>
+                    <p>Макрофотография, текстуры и детали. Раскрываем красоту в мелочах.</p>
+                </div>
+                <div class="sticky-card">
+                    <span class="number">03</span>
+                    <h3>3D-рендеры</h3>
+                    <p>Цифровые арты, визуализации и абстрактные композиции. Полный контроль над реальностью.</p>
+                </div>
+                <div class="sticky-card">
+                    <span class="number">04</span>
+                    <h3>Иммерсивные инсталляции</h3>
+                    <p>Сочетание фотографии, проекций и интерактива для создания погружающих пространств.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Горизонтальный скролл секция -->
+    <section class="horizontal-section">
+        <div class="horizontal-track" id="horizontal-track">
+            <div class="horizontal-item">
+                <div>2022</div>
+                <p>Начало экспериментов с WebGL</p>
+            </div>
+            <div class="horizontal-item">
+                <div>2023</div>
+                <p>Первая иммерсивная выставка</p>
+            </div>
+            <div class="horizontal-item">
+                <div>2024</div>
+                <p>Сотрудничество с цифровыми художниками</p>
+            </div>
+            <div class="horizontal-item">
+                <div>2025</div>
+                <p>Запуск 3D-лаборатории</p>
+            </div>
+            <div class="horizontal-item">
+                <div>2026</div>
+                <p>Новый этап визуальных исследований</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3D куб -->
+    <section class="cube-container">
+        <div class="cube" id="cube">
+            <div class="cube-face front"><div class="gallery-item"><img src="gal-1.jpg"
+                    alt="Фотосессия 1"></div></div>
+            <div class="cube-face back"><div class="gallery-item"><img src="gal-2.jpg"
+                    alt="Фотосессия 2"></div></div>
+            <div class="cube-face right"><div class="gallery-item"><img src="gal-1.jpg"
+                    alt="Фотосессия 1"></div></div>
+            <div class="cube-face left"><div class="gallery-item"><img src="gal-2.jpg"
+                    alt="Фотосессия 2"></div></div>
+            <div class="cube-face top"><div class="gallery-item"><img src="gal-1.jpg"
+                    alt="Фотосессия 1"></div></div>
+            <div class="cube-face bottom"><div class="gallery-item"><img src="gal-2.jpg"
+                    alt="Фотосессия 2"></div></div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-grid">
+            <div>
+                <h3>PHOTOLAB</h3>
+                <p>Студия иммерсивной<br>фотографии и 3D-графики</p>
+            </div>
+            <div>
+                <h3>Контакты</h3>
+                <p>hello@photolab.studio</p>
+                <p>+7 (999) 123-45-67</p>
+                <p>Москва, ул. Тверская 15</p>
+            </div>
+            <div>
+                <h3>Соцсети</h3>
+                <p>Instagram</p>
+                <p>Behance</p>
+                <p>Vimeo</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Инициализация GSAP
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Кастомный курсор
+        const cursor = document.querySelector('.cursor');
+
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        document.querySelectorAll('a, button, .gallery-item, .sticky-card').forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+        });
+
+        // Параллакс текст
+        gsap.to('.parallax-text', {
+            x: -800,
+            scrollTrigger: {
+                trigger: '.parallax-section',
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: 2
+            }
+        });
+
+        // Sticky горизонтальный скролл
+        gsap.to('.sticky-track', {
+            x: () => -(document.querySelector('.sticky-track').scrollWidth - window.innerWidth + 200),
+            scrollTrigger: {
+                trigger: '.sticky-container',
+                start: 'top top',
+                end: 'bottom bottom',
+                scrub: 1.5,
+                pin: '.sticky-content',
+                invalidateOnRefresh: true
+            }
+        });
+
+        // Горизонтальный скролл для таймлайна
+        gsap.to('.horizontal-track', {
+            x: () => -(document.querySelector('.horizontal-track').scrollWidth - window.innerWidth),
+            scrollTrigger: {
+                trigger: '.horizontal-section',
+                start: 'top top',
+                end: 'bottom bottom',
+                scrub: 1.5,
+                pin: true,
+                invalidateOnRefresh: true
+            }
+        });
+
+        // 3D куб вращение
+        gsap.to('#cube', {
+            rotationX: 360,
+            rotationY: 360,
+            duration: 15,
+            repeat: -1,
+            ease: 'none'
+        });
+
+        // Появление карточек при скролле
+        gsap.utils.toArray('.gallery-item').forEach((item, i) => {
+            gsap.from(item, {
+                scrollTrigger: {
+                    trigger: item,
+                    start: 'top bottom',
+                    end: 'top center',
+                    scrub: 1
+                },
+                opacity: 0,
+                y: 100,
+                duration: 1
+            });
+        });
+
+        // Анимация цифр в sticky карточках
+        gsap.utils.toArray('.number').forEach((num) => {
+            gsap.from(num, {
+                scrollTrigger: {
+                    trigger: '.sticky-container',
+                    start: 'top top',
+                    end: 'bottom bottom',
+                    scrub: 1
+                },
+                opacity: 0,
+                scale: 2,
+                rotation: 90
+            });
+        });
+
+        // Адаптив для мобильных
+        if (window.innerWidth < 768) {
+            ScrollTrigger.getAll().forEach(trigger => trigger.kill());
+            cursor.style.display = 'none';
+        }
+    </script>
+</body>
+
+</html>
